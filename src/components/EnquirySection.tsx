@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowUpRight, Loader2 } from 'lucide-react'
 import { submitEnquiry } from '../services/enquiryAdapter'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -331,7 +331,7 @@ export const EnquirySection: React.FC = () => {
                     ) : (
                       <>
                         <span>Request callback</span>
-                        <ArrowRight size={17} />
+                        <ArrowUpRight size={17} />
                       </>
                     )}
                   </button>
@@ -466,16 +466,23 @@ export const EnquirySection: React.FC = () => {
         /* Right Column Form Card */
         .enquiry-card {
           background-color: #FFFFFF;
-          color: var(--color-text-dark);
+          color: #1E2421;
+          font-family: 'Nunito Sans', sans-serif;
           border-radius: 0;
           padding: clamp(2rem, 4vw, 3.25rem);
           box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
           will-change: transform, opacity;
         }
 
+        .enquiry-card input,
+        .enquiry-card select,
+        .enquiry-card button {
+          font-family: 'Nunito Sans', sans-serif;
+        }
+
         .card-sub-tag {
-          font-family: var(--font-heading);
-          font-size: 0.75rem;
+          font-family: 'Nunito Sans', sans-serif;
+          font-size: 0.72rem;
           font-weight: 800;
           letter-spacing: 0.14em;
           text-transform: uppercase;
@@ -485,17 +492,17 @@ export const EnquirySection: React.FC = () => {
         }
 
         .card-main-title {
-          font-family: var(--font-heading);
+          font-family: 'Nunito Sans', sans-serif;
           font-size: clamp(1.8rem, 2.5vw, 2.2rem);
           font-weight: 800;
-          color: var(--color-forest);
+          color: #11221B;
           letter-spacing: -0.02em;
           margin-bottom: 0.45rem;
         }
 
         .card-desc {
           font-size: 0.92rem;
-          color: var(--color-text-muted);
+          color: #525B56;
           margin-bottom: 1.75rem;
         }
 
@@ -512,10 +519,10 @@ export const EnquirySection: React.FC = () => {
         }
 
         .form-label {
-          font-family: var(--font-heading);
-          font-size: 0.8rem;
+          font-family: 'Nunito Sans', sans-serif;
+          font-size: 0.82rem;
           font-weight: 700;
-          color: var(--color-forest);
+          color: #1E2421;
         }
 
         .form-input, .form-select {
@@ -611,8 +618,10 @@ export const EnquirySection: React.FC = () => {
 
         .form-submit-btn {
           width: 100%;
-          padding: 0.95rem;
+          padding: 0.95rem 1.35rem;
           font-size: 1rem;
+          font-weight: 700;
+          justify-content: space-between;
           border-radius: 4px;
           margin-top: 0.5rem;
         }

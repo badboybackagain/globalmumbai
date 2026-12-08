@@ -187,7 +187,7 @@ export const FutureCitySection: React.FC = () => {
         }
 
         .future-city-title .text-coral {
-          color: #E53D33 !important;
+          color: #DC512B !important;
         }
 
         .future-city-description {

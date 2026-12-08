@@ -141,7 +141,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
           color: #1C3D86;
         }
 
-        .pricing-red { color: #E53D33; }
+        .pricing-red { color: #DC512B; }
 
         .pricing-box {
           display: flex;
@@ -172,7 +172,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
           font-weight: 900;
           font-size: clamp(1.3rem, 2.78vw, 2.5rem);
           line-height: 1.1;
-          color: #E53D33;
+          color: #DC512B;
         }
 
         .pricing-sub {
@@ -200,7 +200,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
           font-weight: 900;
           font-size: clamp(1.7rem, 4.2vw, 3.8rem);
           line-height: 1.1;
-          color: #E53D33;
+          color: #DC512B;
           white-space: nowrap;
         }
 
@@ -209,7 +209,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
 
         .pricing-cta {
           align-self: flex-end;
-          background: #E53D33;
+          background: #DC512B;
           color: #FFFFFF;
           border: 0;
           padding: 0.85rem 2.4rem;

@@ -119,7 +119,7 @@ export const FooterSection: React.FC = () => {
         .footer-rera-text small { font-size: 0.68rem; }
         .footer-qr { height: clamp(48px, 4.5vw, 64px); width: auto; }
 
-        .footer-rera:hover strong { color: #E53D33; }
+        .footer-rera:hover strong { color: #DC512B; }
 
         .footer-disclaimer {
           max-width: 78rem;
@@ -138,7 +138,7 @@ export const FooterSection: React.FC = () => {
         }
 
         .footer-credit a {
-          color: #E53D33;
+          color: #DC512B;
           font-weight: 500;
           text-decoration: underline;
           text-underline-offset: 2px;

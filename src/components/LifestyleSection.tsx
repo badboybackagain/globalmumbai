@@ -138,7 +138,7 @@ export const LifestyleSection: React.FC = () => {
           color: #1C3D86;
         }
 
-        .lifestyle-red { color: #E53D33; }
+        .lifestyle-red { color: #DC512B; }
 
         .lifestyle-line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
         .lifestyle-line-inner { display: block; will-change: transform; }

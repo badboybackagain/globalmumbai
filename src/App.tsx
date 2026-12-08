@@ -8,7 +8,6 @@ import { PricingSection } from './components/PricingSection'
 import { EnquirySection } from './components/EnquirySection'
 import { FooterSection } from './components/FooterSection'
 import { EnquiryModal } from './components/EnquiryModal'
-import { FloatingContactBar } from './components/FloatingContactBar'
 
 export function App() {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -54,15 +53,13 @@ export function App() {
       {/* Section 7 (Page 7): Footer, Developer Logos, MahaRERA & Disclaimers */}
       <FooterSection />
 
-      {/* Interactive Modals & Floating Mobile Controls */}
+      {/* Interactive Modals */}
       <EnquiryModal
         key={modalUnit}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         initialUnit={modalUnit}
       />
-
-      <FloatingContactBar onOpenModal={() => handleOpenModal('Quick Mobile Booking')} />
     </div>
   )
 }

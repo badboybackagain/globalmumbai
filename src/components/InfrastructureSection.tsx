@@ -188,7 +188,7 @@ export const InfrastructureSection: React.FC = () => {
           width: 100%;
           aspect-ratio: 852 / 549;
           container-type: inline-size;
-          font-family: var(--font-ui);
+          font-family: var(--font-body);
         }
 
         .infra-diagram {
@@ -226,7 +226,7 @@ export const InfrastructureSection: React.FC = () => {
 
         .infra-label strong {
           display: block;
-          font-weight: 700;
+          font-weight: 500;
           font-size: 1.12em;
           line-height: 1.19;
           color: #8CD6F7;

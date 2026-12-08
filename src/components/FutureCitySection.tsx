@@ -250,9 +250,10 @@ export const FutureCitySection: React.FC = () => {
         }
 
         .future-feature-label {
-          font-family: var(--font-ui);
-          font-size: clamp(0.75rem, 1.05vw, 0.95rem);
-          font-weight: 500;
+          font-family: var(--font-body);
+          font-size: clamp(0.82rem, 1.2vw, 1.08rem);
+          font-weight: 400;
+          letter-spacing: 0.02em;
           color: #231F20;
           line-height: 1.3;
         }

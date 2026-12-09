@@ -51,7 +51,6 @@ export const Submissions: React.FC = () => {
 
   const [search, setSearch] = useState('')
   const [configFilter, setConfigFilter] = useState('All')
-  const [utmFilter, setUtmFilter] = useState('All')
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest')
 
   const logout = useCallback((message = '') => {
@@ -96,7 +95,6 @@ export const Submissions: React.FC = () => {
   }, [])
 
   const configs = useMemo(() => ['All', ...new Set(leads.map((l) => l.config).filter(Boolean))], [leads])
-  const sources = useMemo(() => ['All', ...new Set(leads.map((l) => l.utm_source).filter(Boolean))], [leads])
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase()
@@ -104,18 +102,17 @@ export const Submissions: React.FC = () => {
       .filter(
         (l) =>
           (!term || l.name?.toLowerCase().includes(term) || l.phone?.includes(term)) &&
-          (configFilter === 'All' || l.config === configFilter) &&
-          (utmFilter === 'All' || l.utm_source === utmFilter)
+          (configFilter === 'All' || l.config === configFilter)
       )
       .sort((a, b) => {
         const diff = new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
         return sortBy === 'newest' ? diff : -diff
       })
-  }, [leads, search, configFilter, utmFilter, sortBy])
+  }, [leads, search, configFilter, sortBy])
 
   const exportCsv = () => {
     if (!filtered.length) return
-    const headers = ['ID', 'Date & Time (IST)', 'Name', 'Phone', 'Interested In', 'Form', 'UTM Source', 'UTM Medium', 'UTM Campaign', 'UTM Term', 'UTM Content', 'UTM ID', 'GCLID']
+    const headers = ['ID', 'Date & Time (IST)', 'Name', 'Phone', 'Interested In', 'Form']
     const rows = filtered.map((l) => [
       l.id,
       formatDate(l.created_at),
@@ -123,13 +120,6 @@ export const Submissions: React.FC = () => {
       l.phone ? `\t${l.phone}` : '',
       l.config,
       l.source,
-      l.utm_source,
-      l.utm_medium,
-      l.utm_campaign,
-      l.utm_term,
-      l.utm_content,
-      l.utm_id,
-      l.gclid,
     ])
     const csv = [headers, ...rows]
       .map((r) => r.map((v) => `"${safeCell(v).replace(/"/g, '""')}"`).join(','))
@@ -234,16 +224,6 @@ export const Submissions: React.FC = () => {
               <Filter size={16} />
             </label>
             <label className="sub-field">
-              <select value={utmFilter} onChange={(e) => setUtmFilter(e.target.value)}>
-                {sources.map((c) => (
-                  <option key={c} value={c}>
-                    {c === 'All' ? 'All Sources' : c}
-                  </option>
-                ))}
-              </select>
-              <Filter size={16} />
-            </label>
-            <label className="sub-field">
               <select value={sortBy} onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest')}>
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -266,23 +246,16 @@ export const Submissions: React.FC = () => {
                   <th>Phone</th>
                   <th>Interested In</th>
                   <th>Form</th>
-                  <th>UTM Source</th>
-                  <th>UTM Medium</th>
-                  <th>UTM Campaign</th>
-                  <th>UTM Term</th>
-                  <th>UTM Content</th>
-                  <th>UTM ID</th>
-                  <th>GCLID</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={12} className="sub-empty">Loading submissions…</td>
+                    <td colSpan={5} className="sub-empty">Loading submissions…</td>
                   </tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={12} className="sub-empty">No matching submissions found.</td>
+                    <td colSpan={5} className="sub-empty">No matching submissions found.</td>
                   </tr>
                 ) : (
                   filtered.map((l) => (
@@ -294,13 +267,6 @@ export const Submissions: React.FC = () => {
                         <span className="sub-pill">{l.config || '-'}</span>
                       </td>
                       <td className="nowrap">{l.source || '-'}</td>
-                      <td className="nowrap">{l.utm_source || '-'}</td>
-                      <td className="nowrap">{l.utm_medium || '-'}</td>
-                      <td className="nowrap">{l.utm_campaign || '-'}</td>
-                      <td className="nowrap">{l.utm_term || '-'}</td>
-                      <td className="nowrap">{l.utm_content || '-'}</td>
-                      <td className="nowrap mono">{l.utm_id || '-'}</td>
-                      <td className="nowrap mono">{l.gclid || '-'}</td>
                     </tr>
                   ))
                 )}

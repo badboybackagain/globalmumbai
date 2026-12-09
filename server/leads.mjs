@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 const LEADS_FILE = resolve(process.env.LEADS_FILE || 'leads.json')
 const MAX_BODY = 10_000
 const MAX_FIELD = 300
+const ALLOWED_STATUSES = ['Pending', 'Contacted', 'Site Visit', 'Converted', 'Not Interested']
 
 const FIELDS = [
   'name',
@@ -43,6 +44,22 @@ function appendLead(lead) {
   })
   writeQueue = job.catch(() => undefined)
   return job
+}
+
+function updateLeadStatus(id, status) {
+  let found = false
+  const job = writeQueue.then(async () => {
+    const leads = await readLeads()
+    const target = leads.find((l) => l.id === id)
+    if (!target) return
+    target.status = status
+    found = true
+    const tmp = `${LEADS_FILE}.tmp`
+    await writeFile(tmp, JSON.stringify(leads, null, 2))
+    await rename(tmp, LEADS_FILE)
+  })
+  writeQueue = job.catch(() => undefined)
+  return job.then(() => found)
 }
 
 function send(res, status, body) {
@@ -88,6 +105,7 @@ export async function handleLeadsApi(req, res) {
       const lead = {
         id: randomUUID(),
         created_at: new Date().toISOString(),
+        status: 'Pending',
       }
       for (const f of FIELDS) lead[f] = String(body?.[f] ?? '').slice(0, MAX_FIELD)
       if (lead.name.trim().length < 2 || lead.phone.replace(/\D/g, '').length < 10) {
@@ -108,6 +126,32 @@ export async function handleLeadsApi(req, res) {
       } else {
         send(res, 200, { leads: await readLeads() })
       }
+      return true
+    }
+
+    if (req.method === 'PATCH') {
+      const auth = passwordOk(req)
+      if (auth === 'unset') {
+        send(res, 503, { error: 'SUBMISSIONS_PASSWORD is not configured on the server' })
+        return true
+      }
+      if (auth === 'bad') {
+        send(res, 401, { error: 'Unauthorized' })
+        return true
+      }
+      const body = JSON.parse(await readBody(req))
+      const id = String(body?.id || '')
+      const status = String(body?.status || '')
+      if (!id || !ALLOWED_STATUSES.includes(status)) {
+        send(res, 400, { error: 'Invalid lead id or status' })
+        return true
+      }
+      const updated = await updateLeadStatus(id, status)
+      if (!updated) {
+        send(res, 404, { error: 'Lead not found' })
+        return true
+      }
+      send(res, 200, { ok: true, id, status })
       return true
     }
 

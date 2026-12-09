@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Calendar, FileSpreadsheet, Filter, Lock, LogOut, RefreshCw, Search } from 'lucide-react'
 
+type LeadStatus = 'Pending' | 'Contacted' | 'Site Visit' | 'Converted' | 'Not Interested'
+
+const LEAD_STATUSES: LeadStatus[] = ['Pending', 'Contacted', 'Site Visit', 'Converted', 'Not Interested']
+
 interface Lead {
   id: string
   created_at: string
@@ -10,13 +14,7 @@ interface Lead {
   source: string
   reference_id: string
   page_url: string
-  utm_source: string
-  utm_medium: string
-  utm_campaign: string
-  utm_term: string
-  utm_content: string
-  utm_id: string
-  gclid: string
+  status?: LeadStatus
 }
 
 const AUTH_KEY = 'submissions_password'
@@ -110,9 +108,30 @@ export const Submissions: React.FC = () => {
       })
   }, [leads, search, configFilter, sortBy])
 
+  const updateStatus = async (id: string, nextStatus: LeadStatus) => {
+    const prev = leads
+    setLeads((curr) => curr.map((l) => (l.id === id ? { ...l, status: nextStatus } : l)))
+    setError('')
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-submissions-password': password,
+        },
+        body: JSON.stringify({ id, status: nextStatus }),
+      })
+      if (res.status === 401) return logout('Incorrect password.')
+      if (!res.ok) throw new Error()
+    } catch {
+      setLeads(prev)
+      setError('Could not update lead status on the server.')
+    }
+  }
+
   const exportCsv = () => {
     if (!filtered.length) return
-    const headers = ['ID', 'Date & Time (IST)', 'Name', 'Phone', 'Interested In', 'Form']
+    const headers = ['ID', 'Date & Time (IST)', 'Name', 'Phone', 'Interested In', 'Form', 'Status']
     const rows = filtered.map((l) => [
       l.id,
       formatDate(l.created_at),
@@ -120,6 +139,7 @@ export const Submissions: React.FC = () => {
       l.phone ? `\t${l.phone}` : '',
       l.config,
       l.source,
+      l.status || 'Pending',
     ])
     const csv = [headers, ...rows]
       .map((r) => r.map((v) => `"${safeCell(v).replace(/"/g, '""')}"`).join(','))
@@ -246,29 +266,48 @@ export const Submissions: React.FC = () => {
                   <th>Phone</th>
                   <th>Interested In</th>
                   <th>Form</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="sub-empty">Loading submissions…</td>
+                    <td colSpan={6} className="sub-empty">Loading submissions…</td>
                   </tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="sub-empty">No matching submissions found.</td>
+                    <td colSpan={6} className="sub-empty">No matching submissions found.</td>
                   </tr>
                 ) : (
-                  filtered.map((l) => (
-                    <tr key={l.id}>
-                      <td className="nowrap">{formatDate(l.created_at)}</td>
-                      <td className="sub-name">{l.name}</td>
-                      <td className="mono">{l.phone}</td>
-                      <td>
-                        <span className="sub-pill">{l.config || '-'}</span>
-                      </td>
-                      <td className="nowrap">{l.source || '-'}</td>
-                    </tr>
-                  ))
+                  filtered.map((l) => {
+                    const st: LeadStatus = l.status || 'Pending'
+                    const stClass = st.toLowerCase().replace(/\s+/g, '-')
+                    return (
+                      <tr key={l.id}>
+                        <td className="nowrap">{formatDate(l.created_at)}</td>
+                        <td className="sub-name">{l.name}</td>
+                        <td className="mono">{l.phone}</td>
+                        <td>
+                          <span className="sub-pill">{l.config || '-'}</span>
+                        </td>
+                        <td className="nowrap">{l.source || '-'}</td>
+                        <td>
+                          <select
+                            aria-label={`Status for ${l.name}`}
+                            className={`sub-status sub-status-${stClass}`}
+                            value={st}
+                            onChange={(e) => updateStatus(l.id, e.target.value as LeadStatus)}
+                          >
+                            {LEAD_STATUSES.map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    )
+                  })
                 )}
               </tbody>
             </table>
@@ -341,6 +380,12 @@ const SubStyles: React.FC = () => (
     .mono { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; }
     .sub-name { font-weight: 700; color: #1B332C; }
     .sub-pill { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; background: rgba(27,51,44,0.08); font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .sub-status { padding: 0.35rem 0.65rem; border-radius: 999px; border: 1px solid #D5DBD8; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; outline: none; }
+    .sub-status-pending { background: #FFF6E5; color: #9A6700; border-color: #F3D497; }
+    .sub-status-contacted { background: #EBF5FF; color: #1C3D86; border-color: #B8D8FA; }
+    .sub-status-site-visit { background: #F1ECFF; color: #5B34B5; border-color: #D4C5FA; }
+    .sub-status-converted { background: #E8F7EE; color: #17663A; border-color: #AEE3C4; }
+    .sub-status-not-interested { background: #FBECEC; color: #B42318; border-color: #F2B8B5; }
     .sub-empty { text-align: center; padding: 4rem 1rem !important; color: #8E9E96 !important; }
     .sub-table-foot { padding: 0.9rem 1.2rem; border-top: 1px solid #E8E5D8; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6B7C73; font-weight: 700; }
   `}</style>

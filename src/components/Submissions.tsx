@@ -333,7 +333,7 @@ const SubStyles: React.FC = () => (
 
     .sub-table-wrap { background: #fff; display: flex; flex-direction: column; }
     .sub-table-scroll { overflow-x: auto; }
-    .sub-table-wrap table { width: 100%; min-width: 1300px; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+    .sub-table-wrap table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
     .sub-table-wrap th { padding: 0.9rem 1.2rem; background: #FAF9F5; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6B7C73; border-bottom: 1px solid #E8E5D8; }
     .sub-table-wrap td { padding: 0.9rem 1.2rem; border-bottom: 1px solid #F0EEE3; color: #3D4F46; }
     .sub-table-wrap tbody tr:hover { background: #FAF9F5; }

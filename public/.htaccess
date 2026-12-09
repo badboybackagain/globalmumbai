@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Do not rewrite existing files, directories, or /api/ requests
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d [OR]
+  RewriteRule ^api/ - [L]
+
+  # Route all other paths (/thank-you, /submissions) to index.html
+  RewriteRule ^ index.html [L]
+</IfModule>

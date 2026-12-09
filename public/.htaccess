@@ -1,13 +1,21 @@
+# Block direct HTTP access to local JSON storage
+<Files "leads-data.json">
+  Require all denied
+</Files>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Route /api/leads to PHP handler on Apache/Hostinger shared hosting
+  RewriteRule ^api/leads/?$ /api/leads.php [L]
 
   # Serve existing files and directories as-is
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Do not rewrite /api/ requests
+  # Do not rewrite other /api/ requests
   RewriteRule ^api/ - [L]
 
   # Route all other paths (/thank-you, /submissions) to index.html

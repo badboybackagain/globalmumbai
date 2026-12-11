@@ -14,7 +14,7 @@ export const FooterSection: React.FC = () => {
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        ['.footer-logos', '.footer-rera', '.footer-disclaimer'],
+        ['.footer-logos', '.footer-rera', '.footer-credit', '.footer-disclaimer'],
         { opacity: 0, y: 18 },
         {
           opacity: 1,
@@ -57,6 +57,13 @@ export const FooterSection: React.FC = () => {
           </a>
         </div>
 
+        <p className="footer-credit">
+          Designed and Developed by:{' '}
+          <a href="https://nirosha.org/" target="_blank" rel="noopener noreferrer">
+            Team Nirosha
+          </a>
+        </p>
+
         <p className="footer-disclaimer">
           All images are for representative purposes only. Any proposed lifestyle facilities, project
           positioning, available views and specifications are subject to developer confirmation.
@@ -84,7 +91,7 @@ export const FooterSection: React.FC = () => {
           align-items: center;
           justify-content: center;
           gap: 1.75rem;
-          margin-bottom: clamp(2.5rem, 6vw, 5rem);
+          margin-bottom: 1.25rem;
         }
 
         @media (min-width: 860px) {
@@ -131,17 +138,30 @@ export const FooterSection: React.FC = () => {
         }
 
         .footer-credit {
-          margin-top: 1.5rem;
+          margin: 0 auto clamp(1.5rem, 3vw, 2.5rem);
           text-align: center;
-          font-size: clamp(0.7rem, 0.9vw, 0.8rem);
-          color: #231F20;
+          font-size: clamp(0.85rem, 1vw, 1rem);
+          line-height: 1.5;
+          color: #000000;
         }
 
         .footer-credit a {
           color: #DC512B;
-          font-weight: 500;
+          font-weight: 700;
+          text-decoration: none;
+          transition: color 180ms ease, opacity 180ms ease;
+        }
+
+        .footer-credit a:hover {
+          color: #B83F20;
           text-decoration: underline;
-          text-underline-offset: 2px;
+          text-underline-offset: 3px;
+        }
+
+        .footer-credit a:focus-visible {
+          outline: 2px solid #DC512B;
+          outline-offset: 3px;
+          border-radius: 2px;
         }
       `}</style>
     </footer>
